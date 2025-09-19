@@ -6,11 +6,8 @@ import { ReframerForm } from '@/components/app/reframer-form';
 import { OutputDisplay } from '@/components/app/output-display';
 import { generateRefinedDocuments } from '@/app/actions';
 import { useToast } from '@/hooks/use-toast';
+import { TailorResumeToJobOutput } from '@/ai/flows/tailor-resume-to-job';
 
-type OutputState = {
-  updatedResume?: string;
-  updatedCoverLetter?: string;
-};
 
 type FormValues = {
   jobDescription: string;
@@ -19,13 +16,13 @@ type FormValues = {
 };
 
 export default function Home() {
-  const [output, setOutput] = useState<OutputState>({});
+  const [output, setOutput] = useState<TailorResumeToJobOutput | null>(null);
   const [loading, setLoading] = useState(false);
   const { toast } = useToast();
 
   const handleFormSubmit = async (values: FormValues) => {
     setLoading(true);
-    setOutput({});
+    setOutput(null);
 
     const result = await generateRefinedDocuments(values);
 
@@ -58,8 +55,7 @@ export default function Home() {
           </div>
           <div className="w-full sticky top-8">
             <OutputDisplay
-              updatedResume={output.updatedResume}
-              updatedCoverLetter={output.updatedCoverLetter}
+              output={output}
               loading={loading}
             />
           </div>

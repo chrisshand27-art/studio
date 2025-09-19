@@ -1,21 +1,21 @@
 'use client';
 
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
-import { Copy, Download, FileText, Loader2 } from 'lucide-react';
+import { Copy, Download, FileText, Loader2, Mail, Phone, Linkedin, Link as LinkIcon, Star } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { Progress } from '@/components/ui/progress';
+import { TailorResumeToJobOutput } from '@/ai/flows/tailor-resume-to-job';
 
 interface OutputDisplayProps {
-  updatedResume?: string;
-  updatedCoverLetter?: string;
+  output: TailorResumeToJobOutput | null;
   loading: boolean;
 }
 
 export function OutputDisplay({
-  updatedResume,
-  updatedCoverLetter,
+  output,
   loading,
 }: OutputDisplayProps) {
   const { toast } = useToast();
@@ -63,7 +63,7 @@ export function OutputDisplay({
     );
   }
 
-  if (!updatedResume && !updatedCoverLetter) {
+  if (!output) {
     return (
       <Card className="h-full flex flex-col items-center justify-center min-h-[600px] bg-secondary/50 border-dashed">
         <CardContent className="flex flex-col items-center justify-center gap-4 text-center">
@@ -79,40 +79,99 @@ export function OutputDisplay({
     );
   }
 
+  const { updatedResume, updatedCoverLetter, structuredResume, atsScore, atsAnalysis } = output;
+
   return (
-    <Tabs defaultValue="resume" className="w-full">
-      <TabsList className="grid w-full grid-cols-2">
-        <TabsTrigger value="resume">Tailored Resume</TabsTrigger>
-        <TabsTrigger value="cover-letter">Tailored Cover Letter</TabsTrigger>
+    <Tabs defaultValue="resume-ats" className="w-full">
+      <TabsList className="grid w-full grid-cols-3">
+        <TabsTrigger value="resume-ats">ATS Resume</TabsTrigger>
+        <TabsTrigger value="resume-aesthetic">Aesthetic View</TabsTrigger>
+        <TabsTrigger value="cover-letter">Cover Letter</TabsTrigger>
       </TabsList>
-      <TabsContent value="resume">
+      <TabsContent value="resume-ats">
         <Card>
-          <CardHeader className="flex flex-row items-center justify-between">
-            <CardTitle>Resume</CardTitle>
-            <div className="flex gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => handleCopy(updatedResume!, 'resume')}
-              >
-                <Copy className="mr-2 h-4 w-4" /> Copy
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() =>
-                  handleDownload(updatedResume!, 'resume.txt', 'resume')
-                }
-              >
-                <Download className="mr-2 h-4 w-4" /> Download
-              </Button>
+          <CardHeader>
+            <div className="flex flex-row items-center justify-between">
+              <CardTitle>ATS-Optimized Resume</CardTitle>
+              <div className="flex gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => handleCopy(updatedResume!, 'resume')}
+                >
+                  <Copy className="mr-2 h-4 w-4" /> Copy
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() =>
+                    handleDownload(updatedResume!, 'resume.txt', 'resume')
+                  }
+                >
+                  <Download className="mr-2 h-4 w-4" /> Download
+                </Button>
+              </div>
             </div>
+             <CardDescription>
+              This plain-text version is optimized for Applicant Tracking Systems.
+            </CardDescription>
           </CardHeader>
           <CardContent>
-            <ScrollArea className="h-[500px] w-full rounded-md border p-4">
+            <Card className="mb-4">
+              <CardHeader>
+                <CardTitle className="text-lg flex items-center gap-2">
+                  <Star className="text-yellow-500" /> ATS Match Score
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                  <div className="flex items-center gap-4">
+                    <div className="text-4xl font-bold text-primary">{atsScore}</div>
+                    <div className="w-full">
+                       <Progress value={atsScore} className="w-full" />
+                    </div>
+                  </div>
+                  <p className="text-sm text-muted-foreground mt-2">{atsAnalysis}</p>
+              </CardContent>
+            </Card>
+            <ScrollArea className="h-[400px] w-full rounded-md border p-4">
               <pre className="whitespace-pre-wrap text-sm font-code">
                 {updatedResume}
               </pre>
+            </ScrollArea>
+          </CardContent>
+        </Card>
+      </TabsContent>
+       <TabsContent value="resume-aesthetic">
+        <Card>
+          <CardHeader>
+            <CardTitle>Aesthetic Resume View</CardTitle>
+             <CardDescription>A visually formatted version of your resume.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <ScrollArea className="h-[550px] w-full rounded-md border p-6">
+              <div className="space-y-6">
+                <div className="text-center">
+                  <h2 className="text-3xl font-bold tracking-tight">{structuredResume.name}</h2>
+                  <div className="flex justify-center items-center gap-4 mt-2 text-sm text-muted-foreground">
+                    {structuredResume.contact.email && <a href={`mailto:${structuredResume.contact.email}`} className="flex items-center gap-1 hover:text-primary"><Mail className="h-4 w-4" /> {structuredResume.contact.email}</a>}
+                    {structuredResume.contact.phone && <span className="flex items-center gap-1"><Phone className="h-4 w-4" /> {structuredResume.contact.phone}</span>}
+                    {structuredResume.contact.linkedin && <a href={structuredResume.contact.linkedin} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 hover:text-primary"><Linkedin className="h-4 w-4" /> LinkedIn</a>}
+                     {structuredResume.contact.website && <a href={structuredResume.contact.website} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 hover:text-primary"><LinkIcon className="h-4 w-4" /> Website</a>}
+                  </div>
+                </div>
+
+                <div>
+                    <h3 className="text-lg font-semibold border-b pb-1 mb-2">Summary</h3>
+                    <p className="text-sm">{structuredResume.summary}</p>
+                </div>
+
+                {structuredResume.sections.map((section, index) => (
+                  <div key={index}>
+                    <h3 className="text-lg font-semibold border-b pb-1 mb-2">{section.title}</h3>
+                    <div className="whitespace-pre-wrap text-sm" dangerouslySetInnerHTML={{ __html: section.content.replace(/\n/g, '<br />') }} />
+                  </div>
+                ))}
+              </div>
             </ScrollArea>
           </CardContent>
         </Card>
@@ -145,7 +204,7 @@ export function OutputDisplay({
             </div>
           </CardHeader>
           <CardContent>
-            <ScrollArea className="h-[500px] w-full rounded-md border p-4">
+            <ScrollArea className="h-[550px] w-full rounded-md border p-4">
               <pre className="whitespace-pre-wrap text-sm font-code">
                 {updatedCoverLetter}
               </pre>
