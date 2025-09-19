@@ -56,12 +56,7 @@ OUTPUT:
 2. Updated Cover Letter (ready-to-use).
 
 Ensure that you return both the updated resume and cover letter in the correct format.  If there is no cover letter provided, create one from scratch.  Make sure the output is well-formatted and ready to copy-paste.
-
-Resume:
-{{#safeValue updatedResume}}
-Cover Letter:
-{{#safeValue updatedCoverLetter}}
-{{/safeValue}}`,
+`,
 });
 
 const tailorResumeToJobFlow = ai.defineFlow(
