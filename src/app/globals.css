@@ -86,3 +86,9 @@ body {
     @apply bg-background text-foreground;
   }
 }
+
+@layer components {
+    .font-serif {
+        font-family: "Times New Roman", Times, serif;
+    }
+}
