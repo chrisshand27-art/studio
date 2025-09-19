@@ -1,0 +1,158 @@
+'use client';
+
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Button } from '@/components/ui/button';
+import { Copy, Download, FileText, Loader2 } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
+import { ScrollArea } from '@/components/ui/scroll-area';
+
+interface OutputDisplayProps {
+  updatedResume?: string;
+  updatedCoverLetter?: string;
+  loading: boolean;
+}
+
+export function OutputDisplay({
+  updatedResume,
+  updatedCoverLetter,
+  loading,
+}: OutputDisplayProps) {
+  const { toast } = useToast();
+
+  const handleCopy = (text: string, documentType: string) => {
+    navigator.clipboard.writeText(text).then(() => {
+      toast({
+        title: 'Copied to clipboard',
+        description: `Your ${documentType} has been copied.`,
+      });
+    });
+  };
+
+  const handleDownload = (
+    text: string,
+    filename: string,
+    documentType: string
+  ) => {
+    const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+    toast({
+      title: 'Download Started',
+      description: `Your ${documentType} is downloading.`,
+    });
+  };
+
+  if (loading) {
+    return (
+      <Card className="h-full flex flex-col items-center justify-center min-h-[600px]">
+        <CardContent className="flex flex-col items-center justify-center gap-4 text-center">
+          <Loader2 className="h-12 w-12 animate-spin text-primary" />
+          <p className="text-muted-foreground">Refining your documents...</p>
+          <p className="text-sm text-muted-foreground">
+            This may take a moment. Please wait.
+          </p>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  if (!updatedResume && !updatedCoverLetter) {
+    return (
+      <Card className="h-full flex flex-col items-center justify-center min-h-[600px] bg-secondary/50 border-dashed">
+        <CardContent className="flex flex-col items-center justify-center gap-4 text-center">
+          <FileText className="h-12 w-12 text-muted-foreground" />
+          <h3 className="text-xl font-semibold">
+            Your tailored documents will appear here
+          </h3>
+          <p className="text-muted-foreground">
+            Fill out the form on the left to get started.
+          </p>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  return (
+    <Tabs defaultValue="resume" className="w-full">
+      <TabsList className="grid w-full grid-cols-2">
+        <TabsTrigger value="resume">Tailored Resume</TabsTrigger>
+        <TabsTrigger value="cover-letter">Tailored Cover Letter</TabsTrigger>
+      </TabsList>
+      <TabsContent value="resume">
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between">
+            <CardTitle>Resume</CardTitle>
+            <div className="flex gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => handleCopy(updatedResume!, 'resume')}
+              >
+                <Copy className="mr-2 h-4 w-4" /> Copy
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() =>
+                  handleDownload(updatedResume!, 'resume.txt', 'resume')
+                }
+              >
+                <Download className="mr-2 h-4 w-4" /> Download
+              </Button>
+            </div>
+          </CardHeader>
+          <CardContent>
+            <ScrollArea className="h-[500px] w-full rounded-md border p-4">
+              <pre className="whitespace-pre-wrap text-sm font-code">
+                {updatedResume}
+              </pre>
+            </ScrollArea>
+          </CardContent>
+        </Card>
+      </TabsContent>
+      <TabsContent value="cover-letter">
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between">
+            <CardTitle>Cover Letter</CardTitle>
+            <div className="flex gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => handleCopy(updatedCoverLetter!, 'cover letter')}
+              >
+                <Copy className="mr-2 h-4 w-4" /> Copy
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() =>
+                  handleDownload(
+                    updatedCoverLetter!,
+                    'cover_letter.txt',
+                    'cover letter'
+                  )
+                }
+              >
+                <Download className="mr-2 h-4 w-4" /> Download
+              </Button>
+            </div>
+          </CardHeader>
+          <CardContent>
+            <ScrollArea className="h-[500px] w-full rounded-md border p-4">
+              <pre className="whitespace-pre-wrap text-sm font-code">
+                {updatedCoverLetter}
+              </pre>
+            </ScrollArea>
+          </CardContent>
+        </Card>
+      </TabsContent>
+    </Tabs>
+  );
+}
