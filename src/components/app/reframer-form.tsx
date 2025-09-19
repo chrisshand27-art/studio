@@ -14,6 +14,7 @@ import {
   FormLabel,
   FormMessage,
 } from '@/components/ui/form';
+import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import {
   Card,
@@ -25,6 +26,9 @@ import {
 import { Wand2, Loader2 } from 'lucide-react';
 
 const formSchema = z.object({
+  companyName: z.string().min(1, {
+    message: 'Company name is required.',
+  }),
   jobDescription: z.string().min(50, {
     message: 'Job description must be at least 50 characters.',
   }),
@@ -45,6 +49,7 @@ export function ReframerForm({ onSubmit, isSubmitting }: ReframerFormProps) {
   const form = useForm<ReframerFormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
+      companyName: '',
       jobDescription: '',
       resume: '',
       coverLetter: '',
@@ -64,6 +69,19 @@ export function ReframerForm({ onSubmit, isSubmitting }: ReframerFormProps) {
       <CardContent>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+             <FormField
+              control={form.control}
+              name="companyName"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Company Name</FormLabel>
+                  <FormControl>
+                    <Input placeholder="e.g. Google" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
             <FormField
               control={form.control}
               name="jobDescription"
