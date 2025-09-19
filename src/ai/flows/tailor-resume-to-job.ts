@@ -66,20 +66,14 @@ You will take the candidate’s resume, cover letter, and a given job descriptio
 
 1. Customize and optimize the resume and cover letter to align with the job description.
 2. Provide an ATS compatibility score (0–100) based on keyword matching, role fit, and clarity.
-3. Save the following information into Firestore:
-   - companyName: The company from the job description or user input
-   - updatedResume: The optimized resume text
-   - updatedCoverLetter: The optimized cover letter text
-   - atsScore: ATS score you calculated
-   - createdDate: The date/time the resume was generated
-   - appliedDate: The date/time the user says they applied (if available, otherwise null)
-   - recruiterResponse: "Pending", "Called Back", or "Rejected" (default = "Pending")
+3. Generate a detailed analysis of why you provided that score.
 
 RULES:
 - Do not invent new experiences or fake skills.
 - Only optimize and reorganize based on the user’s actual content.
 - Keep formatting clean and professional.
-- Return a Firestore-ready JSON object with all fields filled.
+- If there is no cover letter provided, create one from scratch. 
+- If there is no company name, extract it from the job description.
 
 INPUTS:
 1. Job description (JD) provided by the company: {{{jobDescription}}}
@@ -89,7 +83,7 @@ INPUTS:
 5. Created Date: {{{createdDate}}}
 
 OUTPUT:
-Return JSON in the following format:
+Return JSON in the following format. Ensure that you return all fields in the correct format.
 
 {
   "companyName": "...",
@@ -97,13 +91,11 @@ Return JSON in the following format:
   "updatedCoverLetter": "...",
   "atsScore": 85,
   "createdDate": "YYYY-MM-DD",
-  "appliedDate": "YYYY-MM-DD or null",
+  "appliedDate": null,
   "recruiterResponse": "Pending",
   "structuredResume": { ... },
   "atsAnalysis": "..."
 }
-
-Ensure that you return all fields in the correct format. If there is no cover letter provided, create one from scratch. If there is no company name, extract it from the job description. Make sure the output is well-formatted and ready to copy-paste.
 `,
 });
 
@@ -115,6 +107,12 @@ const tailorResumeToJobFlow = ai.defineFlow(
   },
   async input => {
     const {output} = await tailorResumeToJobPrompt(input);
-    return output!;
+    // The appliedDate should be null until the user specifies it.
+    // The recruiterResponse should default to "Pending".
+    return {
+        ...output!,
+        appliedDate: null,
+        recruiterResponse: 'Pending'
+    };
   }
 );
